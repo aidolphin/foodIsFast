@@ -32,13 +32,14 @@ export default function Admin(){
   const deleteItem=(id:number)=>{const next=items.filter(y=>y.id!==id);setItems(next);localStorage.setItem("foods",JSON.stringify(next))};
 
   if(!auth) return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif",display:"grid",placeItems:"center",minHeight:"100vh"}}>
-    <form onSubmit={login} style={{display:"grid",gap:12,maxWidth:340,padding:24,border:"1px solid #ddd",borderRadius:12}}>
+    <form onSubmit={login} className="adminLogin">
       <h1 style={{fontSize:1.6,margin:0}}>ORICO ONE</h1>
       <p style={{margin:0,color:"#666"}}>Admin Login</p>
       <input placeholder="Username" value={user} onChange={e=>setUser(e.target.value)} required />
       <input type="password" placeholder="Password" value={pass} onChange={e=>setPass(e.target.value)} required />
       {error&&<p style={{color:"#c00",margin:0}}>{error}</p>}
-      <button type="submit" style={{padding:10,fontWeight:900}}>Login</button>
+      <button type="submit">Login</button>
+      <button type="button" className="backBtn" onClick={logout}>← Back to website</button>
     </form>
   </main>;
 
