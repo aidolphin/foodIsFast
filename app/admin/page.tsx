@@ -45,7 +45,7 @@ export default function Admin(){
   </main>;
 
   return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif",lineHeight:1.5}}>
-    <nav className="adminNav"><span style={{lineHeight:1.2}}><strong style={{letterSpacing:".1em",display:"block",fontSize:"1.5rem"}}>ORICO ONE</strong><small style={{color:"#ff5c1a",fontSize:".65rem",letterSpacing:".13em",textTransform:"uppercase"}}>by foodisfast</small></span><button onClick={logout} style={{background:"#ff5c1a",color:"#fff",border:0,borderRadius:8,padding:"8px 12px",cursor:"pointer"}}>Logout</button></nav>
+    <nav className="adminNav"><span className="adminBrand"><strong>ORICO ONE</strong><small>by foodisfast</small></span><button onClick={logout} className="adminLogout">Logout</button></nav>
     <div id="admin" style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
       <h1 style={{fontSize:1.8}}>Food Admin Dashboard</h1>
       <p style={{color:"#555"}}>Add, edit or remove menu items. Changes appear on the frontend after reload.</p>
