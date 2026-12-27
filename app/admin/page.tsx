@@ -1,6 +1,5 @@
 "use client";
 import {useEffect,useState} from "react";
-import Link from "next/link";
 import {defaultFoods} from "../page";
 type Item={id:number;name:string;category:string;price:number;note?:string;image?:string;description?:string;ingredients?:string};
 export default function Admin(){
