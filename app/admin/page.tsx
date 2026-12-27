@@ -48,7 +48,7 @@ export default function Admin(){
     <nav className="adminNav"><span className="adminBrand"><strong>ORICO ONE</strong><small>by foodisfast</small></span><button onClick={logout} className="adminLogout">Logout</button></nav>
     <div id="admin" style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
       <h1 style={{fontSize:1.8}}>Food Admin Dashboard</h1>
-      <p style={{color:"#555"}}>Add, edit or remove menu items. Changes appear on the frontend after reload.</p>
+      <p style={{color:"#555"}}>Edit the menu</p>
       <form onSubmit={e=>{e.preventDefault();const id=editing?.id||Date.now();const next={id,...form,price:Number(form.price),note:form.note||undefined,image:form.image||undefined,description:form.description||undefined,ingredients:form.ingredients||undefined};const list=editing?items.map(x=>x.id===editing.id?next:x):[...items,next];setItems(list);localStorage.setItem("foods",JSON.stringify(list));setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});setEditing(null)}} className="adminForm">
         <input placeholder="Food name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required />
         <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} required><option value="">Category</option><option>Mo:Mo</option><option>Burger</option><option>Roll</option><option>Snacks</option><option>Noodles</option><option>Thukpa</option><option>Chicken</option><option>Street food</option><option>Hot Beverages</option><option>Cold Drinks & Lassi</option><option>Drinks</option><option>Meet & Chicken Snacks</option></select>
