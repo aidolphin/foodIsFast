@@ -12,7 +12,7 @@ export default function Admin(){
   const remove=(id:number)=>{const next=items.filter(x=>x.id!==id);setItems(next);localStorage.setItem("foods",JSON.stringify(next))};
   const start=(x:Item)=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||""})};
   return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
-    <nav style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"12px 24px",background:"#171510",color:"#fff",position:"sticky",top:0,zIndex:10}}><span style={{lineHeight:1.2}}><strong style={{letterSpacing:".1em",display:"block",fontSize:"1.5rem"}}>ORICO ONE</strong><small style={{color:"#ff5c1a",fontSize:".65rem",letterSpacing:".13em",textTransform:"uppercase"}}>by foodisfast</small></span><button onClick={()=>{localStorage.removeItem("foods");window.location.href="/"}} style={{background:"#ff5c1a",color:"#fff",border:0,borderRadius:8,padding:"8px 12px",cursor:"pointer"}}>Logout</button></nav>
+    <nav className="adminNav"><span style={{lineHeight:1.2}}><strong style={{letterSpacing:".1em",display:"block",fontSize:"1.5rem"}}>ORICO ONE</strong><small style={{color:"#ff5c1a",fontSize:".65rem",letterSpacing:".13em",textTransform:"uppercase"}}>by foodisfast</small></span><button onClick={()=>{localStorage.removeItem("foods");window.location.href="/"}} style={{background:"#ff5c1a",color:"#fff",border:0,borderRadius:8,padding:"8px 12px",cursor:"pointer"}}>Logout</button></nav>
     <div id="admin" style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
     <h1 style={{fontSize:1.8}}>Food Admin Dashboard</h1>
     <p style={{color:"#555"}}>Add, edit or remove menu items. Changes appear on the frontend after reload.</p>
