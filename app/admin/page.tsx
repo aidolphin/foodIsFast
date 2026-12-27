@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import Link from "next/link";
 import {defaultFoods} from "../page";
 type Item={id:number;name:string;category:string;price:number;note?:string;image?:string;description?:string;ingredients?:string};
 export default function Admin(){
@@ -12,7 +13,7 @@ export default function Admin(){
   const remove=(id:number)=>{const next=items.filter(x=>x.id!==id);setItems(next);localStorage.setItem("foods",JSON.stringify(next))};
   const start=(x:Item)=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||""})};
   return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
-    <nav style={{display:"flex",gap:16,padding:"12px 24px",background:"#171510",color:"#fff",position:"sticky",top:0,zIndex:10}}><strong style={{letterSpacing:".1em"}}>ORICO ONE</strong><a href="/" style={{color:"#fff"}}>Menu</a><a href="#admin" style={{color:"#fff"}}>Dashboard</a><a href="#foods" style={{color:"#fff"}}>Foods</a></nav>
+    <nav style={{display:"flex",gap:16,padding:"12px 24px",background:"#171510",color:"#fff",position:"sticky",top:0,zIndex:10}}><strong style={{letterSpacing:".1em"}}>ORICO ONE</strong><Link href="/" style={{color:"#fff"}}>Menu</Link><a href="#admin" style={{color:"#fff"}}>Dashboard</a><a href="#foods" style={{color:"#fff"}}>Foods</a></nav>
     <div id="admin" style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
     <h1 style={{fontSize:1.8}}>Food Admin Dashboard</h1>
     <p style={{color:"#555"}}>Add, edit or remove menu items. Changes appear on the frontend after reload.</p>
