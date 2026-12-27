@@ -21,3 +21,18 @@ export async function isAdmin(cookie?: string | null) {
     return false;
   }
 }
+
+export async function verifyToken(token?: string | null) {
+  if (!token) return false;
+  const [payload, sig] = token.split(".");
+  if (!payload || !sig) return false;
+  try {
+    const key = await crypto.subtle.importKey("raw", secret(), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+    const ok = await crypto.subtle.verify("HMAC", key, Uint8Array.from(atob(sig)), new TextEncoder().encode(payload));
+    if (!ok) return false;
+    const data = JSON.parse(atob(payload));
+    return Boolean(data.exp && data.exp > Date.now());
+  } catch {
+    return false;
+  }
+}
