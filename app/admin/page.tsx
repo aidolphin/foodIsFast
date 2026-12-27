@@ -11,12 +11,12 @@ export default function Admin(){
   const save=()=>{const id=editing?.id||Date.now();const next={id,...form,price:Number(form.price),note:form.note||undefined,image:form.image||undefined,description:form.description||undefined,ingredients:form.ingredients||undefined};const list=editing?items.map(x=>x.id===editing.id?next:x):[...items,next];setItems(list);localStorage.setItem("foods",JSON.stringify(list));setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});setEditing(null)};
   const remove=(id:number)=>{const next=items.filter(x=>x.id!==id);setItems(next);localStorage.setItem("foods",JSON.stringify(next))};
   const start=(x:Item)=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||""})};
-  return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
+  return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif",lineHeight:1.5}}>
     <nav className="adminNav"><span style={{lineHeight:1.2}}><strong style={{letterSpacing:".1em",display:"block",fontSize:"1.5rem"}}>ORICO ONE</strong><small style={{color:"#ff5c1a",fontSize:".65rem",letterSpacing:".13em",textTransform:"uppercase"}}>by foodisfast</small></span><button onClick={()=>{localStorage.removeItem("foods");window.location.href="/"}} style={{background:"#ff5c1a",color:"#fff",border:0,borderRadius:8,padding:"8px 12px",cursor:"pointer"}}>Logout</button></nav>
     <div id="admin" style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
     <h1 style={{fontSize:1.8}}>Food Admin Dashboard</h1>
     <p style={{color:"#555"}}>Add, edit or remove menu items. Changes appear on the frontend after reload.</p>
-    <form onSubmit={e=>{e.preventDefault();save()}} style={{display:"grid",gap:8,maxWidth:420,margin:"18px 0",padding:16,border:"1px solid #ddd",borderRadius:12}}>
+    <form onSubmit={e=>{e.preventDefault();save()}} style={{display:"grid",gap:12,maxWidth:420,margin:"24px 0",padding:20,border:"1px solid #ddd",borderRadius:12}}>
       <input placeholder="Food name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required />
       <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} required><option value="">Category</option><option>Mo:Mo</option><option>Burger</option><option>Roll</option><option>Snacks</option><option>Noodles</option><option>Thukpa</option><option>Chicken</option><option>Street food</option><option>Hot Beverages</option><option>Cold Drinks & Lassi</option><option>Drinks</option><option>Meet & Chicken Snacks</option></select>
       <input placeholder="Price (Rs.)" type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} required />
@@ -28,9 +28,9 @@ export default function Admin(){
       {editing&&<button type="button" onClick={()=>{setEditing(null);setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""})}}>Cancel</button>}
     </form>
     <h2>Menu ({items.length})</h2>
-    <table style={{width:"100%",borderCollapse:"collapse"}}>
-      <thead><tr style={{textAlign:"left",borderBottom:"2px solid #ddd"}}><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
-      <tbody>{items.map(x=><tr key={x.id} style={{borderBottom:"1px solid #eee"}}><td>{x.name}</td><td>{x.category}</td><td>Rs. {x.price}</td><td><button onClick={()=>start(x)}>Edit</button> <button onClick={()=>remove(x.id)} style={{color:"#c00"}}>Delete</button></td></tr>)}</tbody>
+    <table style={{width:"100%",borderCollapse:"collapse",margin:"18px 0"}}>
+      <thead><tr style={{textAlign:"left",borderBottom:"2px solid #ddd",padding:12}}><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
+      <tbody>{items.map(x=><tr key={x.id} style={{borderBottom:"1px solid #eee",padding:12}}><td>{x.name}</td><td>{x.category}</td><td>Rs. {x.price}</td><td><button onClick={()=>start(x)}>Edit</button> <button onClick={()=>remove(x.id)} style={{color:"#c00"}}>Delete</button></td></tr>)}</tbody>
     </table>
     </div>
   </main>;
