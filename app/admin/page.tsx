@@ -1,12 +1,13 @@
 "use client";
 import {useEffect,useState} from "react";
+import {defaultFoods} from "../page";
 type Item={id:number;name:string;category:string;price:number;note?:string;image?:string;description?:string;ingredients?:string};
 export default function Admin(){
   const [items,setItems]=useState<Item[]>([]);
   const [editing,setEditing]=useState<Item|null>(null);
   const [form,setForm]=useState({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(()=>{try{setItems(JSON.parse(localStorage.getItem("foods")||"[]"))}catch{}},[]);
+  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("foods")||"[]");setItems(saved.length?saved:defaultFoods)}catch{setItems(defaultFoods)}},[]);
   const save=()=>{const id=editing?.id||Date.now();const next={id,...form,price:Number(form.price),note:form.note||undefined,image:form.image||undefined,description:form.description||undefined,ingredients:form.ingredients||undefined};const list=editing?items.map(x=>x.id===editing.id?next:x):[...items,next];setItems(list);localStorage.setItem("foods",JSON.stringify(list));setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});setEditing(null)};
   const remove=(id:number)=>{const next=items.filter(x=>x.id!==id);setItems(next);localStorage.setItem("foods",JSON.stringify(next))};
   const start=(x:Item)=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||""})};
