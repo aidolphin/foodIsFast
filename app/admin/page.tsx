@@ -15,7 +15,7 @@ export default function Admin(){
     <p style={{color:"#555"}}>Add, edit or remove menu items. Changes appear on the frontend after reload.</p>
     <form onSubmit={e=>{e.preventDefault();save()}} style={{display:"grid",gap:8,maxWidth:420,margin:"18px 0",padding:16,border:"1px solid #ddd",borderRadius:12}}>
       <input placeholder="Food name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required />
-      <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} required><option value="">Category</option><option>Mo:Mo</option><option>Burger</option><option>Snacks</option><option>Noodles</option><option>Roll</option><option>Chicken</option><option>Street food</option><option>Drinks</option><option>Meet & Chicken Snacks</option></select>
+      <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} required><option value="">Category</option><option>Mo:Mo</option><option>Burger</option><option>Roll</option><option>Snacks</option><option>Noodles</option><option>Thukpa</option><option>Chicken</option><option>Street food</option><option>Hot Beverages</option><option>Cold Drinks & Lassi</option><option>Drinks</option><option>Meet & Chicken Snacks</option></select>
       <input placeholder="Price (Rs.)" type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} required />
       <input placeholder="Note (optional)" value={form.note} onChange={e=>setForm({...form,note:e.target.value})} />
       <input placeholder="Image URL" value={form.image} onChange={e=>setForm({...form,image:e.target.value})} />
