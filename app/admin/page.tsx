@@ -2,7 +2,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 import {useEffect,useState} from "react";
 import type {FormEvent} from "react";
-import {defaultFoods} from "../page";
+import {defaultFoods} from "../../lib/foods";
 type Item={id:number;name:string;category:string;price:number;note?:string;image?:string;description?:string;ingredients?:string};
 const USER="admin",PASS="admin123";
 export default function Admin(){

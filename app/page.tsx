@@ -2,14 +2,13 @@
 import {useEffect,useMemo,useState} from "react";
 import {MapPin,Menu,Minus,Phone,Plus,Search,ShoppingBag,Trash2,X,Zap} from "lucide-react";
 
-export const defaultFoods=[["Steam Momo","Mo:Mo",140],["Jhol Momo","Mo:Mo",170],["Fry Momo","Mo:Mo",170],["Crunchy Momo (8 pcs)","Mo:Mo",200],["Chilly Momo","Mo:Mo",220],["Momo Chowmein Mix","Noodles",150],["Veg Thukpa","Thukpa",120],["Chicken Thukpa (with Sausage)","Thukpa",170],["Momo Mix Thukpa","Thukpa",200],["Chicken Burger","Burger",150],["Veg Cheese Burger (French Fries)","Burger",190],["Chicken Cheese Burger (French Fries)","Burger",250],["Veg Roll","Roll",120],["Chicken Roll","Roll",150],["Egg Roll","Roll",150],["Special Roll (Egg, Chicken)","Roll",200],["Potato Spring","Snacks",70],["Chatpat","Street food",100],["French Fry","Snacks",130],["Peanut Sadheko","Snacks",150],["Sausage (1 pc)","Meet & Chicken Snacks",60],["Sausage (2 pcs)","Meet & Chicken Snacks",100],["Corn Dog","Snacks",150],["Cheese Corn Dog","Snacks",180],["Chicken Wings (1 pc)","Meet & Chicken Snacks",130],["Leg Piece (1 pc)","Meet & Chicken Snacks",130],["Chicken Chilly","Meet & Chicken Snacks",380],["Chicken Chatpat","Street food",170],["Dew","Cold Drinks & Lassi",75],["Slice","Cold Drinks & Lassi",75],["Pepsi","Cold Drinks & Lassi",75],["Plain Lassi","Cold Drinks & Lassi",110],["Banana Lassi","Cold Drinks & Lassi",140],["Black Tea","Hot Beverages",30],["Milk Tea","Hot Beverages",35],["Lemon Tea","Hot Beverages",40],["Black Coffee","Hot Beverages",60],["Milk Coffee","Hot Beverages",80],["Hot Lemon with Honey","Hot Beverages",140]].map((x,i)=>({id:i+1,name:String(x[0]),category:String(x[1]),price:Number(x[2]),note:x[3]?String(x[3]):undefined}));
-
+import {defaultFoods} from "../lib/foods";
 const emoji=(c:string)=>c==="Mo:Mo"?"🥟":c==="Burger"?"🍔":c==="Roll"?"🌯":c==="Thukpa"?"🍲":c==="Noodles"?"🍜":c==="Meet & Chicken Snacks"?"🍗":c==="Street food"?"🥣":c==="Cold Drinks & Lassi"?"🥤":c==="Hot Beverages"?"☕":c==="Drinks"?"🥤":"🍟";
 export default function Home(){
  const [foods,setFoods]=useState(defaultFoods);
  // eslint-disable-next-line react-hooks/set-state-in-effect
  useEffect(()=>{try{const s=localStorage.getItem("foods");if(s){const parsed=JSON.parse(s);setFoods(parsed.map((x:{name:string;category:string;price:number;note?:string;image?:string;description?:string;ingredients?:string},i:number)=>({id:i+1,name:String(x.name),category:String(x.category),price:Number(x.price),note:x.note,image:x.image,description:x.description,ingredients:x.ingredients})))}}catch{}},[]);
- const cats=["All","Meet & Chicken Snacks",...new Set(foods.map(x=>x.category))];
+ const cats=["All",...new Set(foods.map(x=>x.category))];
  const[cat,setCat]=useState("All"),[q,setQ]=useState(""),[cart,setCart]=useState<Record<number,number>>({}),[open,setOpen]=useState(false),[checkout,setCheckout]=useState(false),[nav,setNav]=useState(false),[address,setAddress]=useState(""),[locBusy,setLocBusy]=useState(false);
  const shown=useMemo(()=>foods.filter(x=>(cat==="All"||x.category===cat)&&x.name.toLowerCase().includes(q.toLowerCase())),[cat,q,foods]);
  const selected=foods.filter(x=>cart[x.id]);const count=Object.values(cart).reduce((a,b)=>a+b,0);const total=selected.reduce((a,x)=>a+x.price*cart[x.id],0);

@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Orico One | Fast Food Delivery in Pokhara",
   description: "Order Mo:Mo, burgers, rolls, chowmein and fast-food favourites for home delivery from Orico One in Pokhara.",
   manifest: "/manifest.webmanifest",
+  openGraph: {title:"Orico One | Fast Food Delivery in Pokhara",description:"Order Mo:Mo, burgers, rolls, chowmein and fast-food favourites for home delivery from Orico One in Pokhara.",type:"website"},
   other: {
     "codex-preview": "development",
   },
