@@ -12,6 +12,8 @@ export default function Admin(){
   const remove=(id:number)=>{const next=items.filter(x=>x.id!==id);setItems(next);localStorage.setItem("foods",JSON.stringify(next))};
   const start=(x:Item)=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||""})};
   return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
+    <nav style={{display:"flex",gap:16,padding:"12px 24px",background:"#171510",color:"#fff",position:"sticky",top:0,zIndex:10}}><strong style={{letterSpacing:".1em"}}>ORICO ONE</strong><a href="/" style={{color:"#fff"}}>Menu</a><a href="#admin" style={{color:"#fff"}}>Dashboard</a><a href="#foods" style={{color:"#fff"}}>Foods</a></nav>
+    <div id="admin" style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
     <h1 style={{fontSize:1.8}}>Food Admin Dashboard</h1>
     <p style={{color:"#555"}}>Add, edit or remove menu items. Changes appear on the frontend after reload.</p>
     <form onSubmit={e=>{e.preventDefault();save()}} style={{display:"grid",gap:8,maxWidth:420,margin:"18px 0",padding:16,border:"1px solid #ddd",borderRadius:12}}>
@@ -30,5 +32,6 @@ export default function Admin(){
       <thead><tr style={{textAlign:"left",borderBottom:"2px solid #ddd"}}><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
       <tbody>{items.map(x=><tr key={x.id} style={{borderBottom:"1px solid #eee"}}><td>{x.name}</td><td>{x.category}</td><td>Rs. {x.price}</td><td><button onClick={()=>start(x)}>Edit</button> <button onClick={()=>remove(x.id)} style={{color:"#c00"}}>Delete</button></td></tr>)}</tbody>
     </table>
+    </div>
   </main>;
 }
