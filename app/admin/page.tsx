@@ -1,10 +1,30 @@
 "use client";
 import {useEffect,useState} from "react";
+type Item={id:number;name:string;category:string;price:number;note?:string};
 export default function Admin(){
-  const [items,setItems]=useState<{name:string;category:string;price:number}[]>([]);
+  const [items,setItems]=useState<Item[]>([]);
+  const [editing,setEditing]=useState<Item|null>(null);
+  const [form,setForm]=useState({name:"",category:"",price:"",note:""});
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(()=>{try{setItems(JSON.parse(localStorage.getItem("foods")||"[]"))}catch{}},[]);
-  const [name,setName]=useState(""),[cat,setCat]=useState(""),[price,setPrice]=useState("");
-  const add=()=>{const n={name,category:cat,price:Number(price)};const next=[...items,n];setItems(next);localStorage.setItem("foods",JSON.stringify(next));setName("");setCat("");setPrice("")};
-  return <main style={{padding:24}}><h1>Admin Dashboard</h1><div style={{display:"grid",gap:8,maxWidth:400}}><input placeholder="Name" value={name} onChange={e=>setName(e.target.value)}/><input placeholder="Category" value={cat} onChange={e=>setCat(e.target.value)}/><input placeholder="Price" value={price} onChange={e=>setPrice(e.target.value)}/><button onClick={add}>Add Food</button></div><ul>{items.map((x,i)=><li key={i}>{x.name} - {x.category} - Rs. {x.price}</li>)}</ul></main>;
+  const save=()=>{const id=editing?.id||Date.now();const next={id,...form,price:Number(form.price),note:form.note||undefined};const list=editing?items.map(x=>x.id===editing.id?next:x):[...items,next];setItems(list);localStorage.setItem("foods",JSON.stringify(list));setForm({name:"",category:"",price:"",note:""});setEditing(null)};
+  const remove=(id:number)=>{const next=items.filter(x=>x.id!==id);setItems(next);localStorage.setItem("foods",JSON.stringify(next))};
+  const start=(x:Item)=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||""})};
+  return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
+    <h1 style={{fontSize:1.8}}>Food Admin Dashboard</h1>
+    <p style={{color:"#555"}}>Add, edit or remove menu items. Changes appear on the frontend after reload.</p>
+    <form onSubmit={e=>{e.preventDefault();save()}} style={{display:"grid",gap:8,maxWidth:420,margin:"18px 0",padding:16,border:"1px solid #ddd",borderRadius:12}}>
+      <input placeholder="Food name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required />
+      <input placeholder="Category" value={form.category} onChange={e=>setForm({...form,category:e.target.value})} required />
+      <input placeholder="Price (Rs.)" type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} required />
+      <input placeholder="Note (optional)" value={form.note} onChange={e=>setForm({...form,note:e.target.value})} />
+      <button type="submit" style={{padding:10}}>{editing?"Update Food":"Add Food"}</button>
+      {editing&&<button type="button" onClick={()=>{setEditing(null);setForm({name:"",category:"",price:"",note:""})}}>Cancel</button>}
+    </form>
+    <h2>Menu ({items.length})</h2>
+    <table style={{width:"100%",borderCollapse:"collapse"}}>
+      <thead><tr style={{textAlign:"left",borderBottom:"2px solid #ddd"}}><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
+      <tbody>{items.map(x=><tr key={x.id} style={{borderBottom:"1px solid #eee"}}><td>{x.name}</td><td>{x.category}</td><td>Rs. {x.price}</td><td><button onClick={()=>start(x)}>Edit</button> <button onClick={()=>remove(x.id)} style={{color:"#c00"}}>Delete</button></td></tr>)}</tbody>
+    </table>
+  </main>;
 }
