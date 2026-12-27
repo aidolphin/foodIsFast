@@ -12,7 +12,7 @@ export default function Admin(){
   const [pass,setPass]=useState("");
   const [error,setError]=useState("");
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("foods")||"[]");setItems(saved.length?saved:defaultFoods)}catch{setItems(defaultFoods)}setAuth(localStorage.getItem("adminAuth")==="yes");}catch{setItems(defaultFoods)}},[]);
+  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("foods")||"[]");setItems(saved.length?saved:defaultFoods);setAuth(localStorage.getItem("adminAuth")==="yes")}catch{setItems(defaultFoods)}},[]);
   const login=(e:React.FormEvent)=>{e.preventDefault();if(user===USER&&pass===PASS){localStorage.setItem("adminAuth","yes");setAuth(true);setError("")}else setError("Invalid username or password")};
   const logout=()=>{localStorage.removeItem("adminAuth");setAuth(false);setItems([]);setUser("");setPass("")};
   if(!auth) return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif",display:"grid",placeItems:"center",minHeight:"100vh"}}>
