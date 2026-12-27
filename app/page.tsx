@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useState} from "react";
 import {MapPin,Menu,Minus,Phone,Plus,Search,ShoppingBag,Trash2,X,Zap} from "lucide-react";
 
-const defaultFoods=[["Steam Mo:Mo","Mo:Mo",120],["Jhol Mo:Mo","Mo:Mo",150],["Fry Mo:Mo","Mo:Mo",160],["Crunchy Mo:Mo","Mo:Mo",190],["Chilly Mo:Mo","Mo:Mo",195],
+const emoji=(c:string)=>c==="Drinks"?"🥤":c==="Burger"?"🍔":c==="Noodles"?"🍜":c==="Chicken"?"🍗":c==="Roll"?"🌯":c==="Mo:Mo"?"🥟":c==="Street food"?"🥣":"🍟";,["Jhol Mo:Mo","Mo:Mo",150],["Fry Mo:Mo","Mo:Mo",160],["Crunchy Mo:Mo","Mo:Mo",190],["Chilly Mo:Mo","Mo:Mo",195],
 ["Chicken Burger","Burger",150],["Veg Burger","Burger",150],["Chicken Cheese Burger","Burger",150],
 ["Potato Spring","Snacks",150],["French Fry","Snacks",150],["Chips Chilly","Snacks",150],["Sausage","Snacks",50],["Corn Dog","Snacks",150],["Cheese Corn Dog","Snacks",180],
 ["Chicken Chowmein","Noodles",130,"Half Rs. 75"],["Veg Chowmein","Noodles",100],["Egg Chowmein","Noodles",130],["Veg Thukpa","Noodles",120],["Chicken Thukpa","Noodles",150],["Mix Thukpa","Noodles",190],
