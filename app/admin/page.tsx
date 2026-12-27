@@ -28,6 +28,7 @@ export default function Admin(){
     else setError("Invalid username or password")
   };
   const logout=()=>{localStorage.removeItem("adminAuth");setAuth(false);setItems([]);setUser("");setPass("")};
+  const backToSite=()=>{localStorage.removeItem("adminAuth");window.location.href="/"};
   const editItem=(x:Item)=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||"",image:x.image||"",description:x.description||"",ingredients:x.ingredients||""})};
   const deleteItem=(id:number)=>{const next=items.filter(y=>y.id!==id);setItems(next);localStorage.setItem("foods",JSON.stringify(next))};
 
@@ -39,7 +40,7 @@ export default function Admin(){
       <input type="password" placeholder="Password" value={pass} onChange={e=>setPass(e.target.value)} required />
       {error&&<p style={{color:"#c00",margin:0}}>{error}</p>}
       <button type="submit">Login</button>
-      <button type="button" className="backBtn" onClick={logout}>← Back to website</button>
+      <button type="button" className="backBtn" onClick={backToSite}>← Back to website</button>
     </form>
   </main>;
 
