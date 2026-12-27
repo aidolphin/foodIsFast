@@ -1,7 +1,7 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
+import {useMemo,useState} from "react";
 import {MapPin,Menu,Minus,Phone,Plus,Search,ShoppingBag,Trash2,X,Zap} from "lucide-react";
-type Food={id:number;name:string;category:string;price:number;note?:string};
+
 const defaultFoods=[["Steam Mo:Mo","Mo:Mo",120],["Jhol Mo:Mo","Mo:Mo",150],["Fry Mo:Mo","Mo:Mo",160],["Crunchy Mo:Mo","Mo:Mo",190],["Chilly Mo:Mo","Mo:Mo",195],
 ["Chicken Burger","Burger",150],["Veg Burger","Burger",150],["Chicken Cheese Burger","Burger",150],
 ["Potato Spring","Snacks",150],["French Fry","Snacks",150],["Chips Chilly","Snacks",150],["Sausage","Snacks",50],["Corn Dog","Snacks",150],["Cheese Corn Dog","Snacks",180],
@@ -10,10 +10,9 @@ const defaultFoods=[["Steam Mo:Mo","Mo:Mo",120],["Jhol Mo:Mo","Mo:Mo",150],["Fry
 ["Chatpat","Street food",70],["Special Chatpat","Street food",100],["Chicken Chatpat","Street food",160],["Pani Puri","Street food",70],
 ["Plain Lassi","Drinks",100],["Banana Lassi","Drinks",130],["Black Tea","Drinks",25],["Milk Tea","Drinks",30],["Lemon Tea","Drinks",30],["Black Coffee","Drinks",60],["Milk Coffee","Drinks",80],["Cold Drink","Drinks",70],["Frooti","Drinks",30]
 ].map((x,i)=>({id:i+1,name:String(x[0]),category:String(x[1]),price:Number(x[2]),note:x[3]?String(x[3]):undefined}));
-const toFood=(x:any,i:number)=>({id:i+1,name:String(x.name),category:String(x.category),price:Number(x.price),note:x.note});
+
 export default function Home(){
- const [foods,setFoods]=useState(defaultFoods);
- useEffect(()=>{try{const s=localStorage.getItem("foods");if(s){const parsed=JSON.parse(s);setFoods(parsed.map(toFood))}}catch{}},[]);
+ const [foods]=useState(()=>{try{const s=localStorage.getItem("foods");if(s){const parsed=JSON.parse(s);return parsed.map((x:{name:string;category:string;price:number;note?:string},i:number)=>({id:i+1,name:String(x.name),category:String(x.category),price:Number(x.price),note:x.note}))}}catch{};return defaultFoods});
  const cats=["All",...new Set(foods.map(x=>x.category))];
  const[cat,setCat]=useState("All"),[q,setQ]=useState(""),[cart,setCart]=useState<Record<number,number>>({}),[open,setOpen]=useState(false),[checkout,setCheckout]=useState(false),[nav,setNav]=useState(false),[address,setAddress]=useState(""),[locBusy,setLocBusy]=useState(false);
  const shown=useMemo(()=>foods.filter(x=>(cat==="All"||x.category===cat)&&x.name.toLowerCase().includes(q.toLowerCase())),[cat,q,foods]);
