@@ -1,5 +1,5 @@
 "use client";
-import {useMemo,useState} from "react";
+import {useEffect,useMemo,useState} from "react";
 import {MapPin,Menu,Minus,Phone,Plus,Search,ShoppingBag,Trash2,X,Zap} from "lucide-react";
 
 const defaultFoods=[["Steam Mo:Mo","Mo:Mo",120],["Jhol Mo:Mo","Mo:Mo",150],["Fry Mo:Mo","Mo:Mo",160],["Crunchy Mo:Mo","Mo:Mo",190],["Chilly Mo:Mo","Mo:Mo",195],
@@ -12,7 +12,9 @@ const defaultFoods=[["Steam Mo:Mo","Mo:Mo",120],["Jhol Mo:Mo","Mo:Mo",150],["Fry
 ].map((x,i)=>({id:i+1,name:String(x[0]),category:String(x[1]),price:Number(x[2]),note:x[3]?String(x[3]):undefined}));
 
 export default function Home(){
- const [foods]=useState(()=>{try{const s=localStorage.getItem("foods");if(s){const parsed=JSON.parse(s);return parsed.map((x:{name:string;category:string;price:number;note?:string},i:number)=>({id:i+1,name:String(x.name),category:String(x.category),price:Number(x.price),note:x.note}))}}catch{};return defaultFoods});
+ const [foods,setFoods]=useState(defaultFoods);
+ // eslint-disable-next-line react-hooks/set-state-in-effect
+ useEffect(()=>{try{const s=localStorage.getItem("foods");if(s){const parsed=JSON.parse(s);setFoods(parsed.map((x:{name:string;category:string;price:number;note?:string},i:number)=>({id:i+1,name:String(x.name),category:String(x.category),price:Number(x.price),note:x.note})))}}catch{}},[]);
  const cats=["All",...new Set(foods.map(x=>x.category))];
  const[cat,setCat]=useState("All"),[q,setQ]=useState(""),[cart,setCart]=useState<Record<number,number>>({}),[open,setOpen]=useState(false),[checkout,setCheckout]=useState(false),[nav,setNav]=useState(false),[address,setAddress]=useState(""),[locBusy,setLocBusy]=useState(false);
  const shown=useMemo(()=>foods.filter(x=>(cat==="All"||x.category===cat)&&x.name.toLowerCase().includes(q.toLowerCase())),[cat,q,foods]);
