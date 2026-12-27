@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useState} from "react";
 import {MapPin,Menu,Minus,Phone,Plus,Search,ShoppingBag,Trash2,X,Zap} from "lucide-react";
 
-const emoji=(c:string)=>c==="Drinks"?"🥤":c==="Burger"?"🍔":c==="Noodles"?"🍜":c==="Chicken"?"🍗":c==="Roll"?"🌯":c==="Mo:Mo"?"🥟":c==="Street food"?"🥣":"🍟";,["Jhol Mo:Mo","Mo:Mo",150],["Fry Mo:Mo","Mo:Mo",160],["Crunchy Mo:Mo","Mo:Mo",190],["Chilly Mo:Mo","Mo:Mo",195],
+const defaultFoods=[["Steam Mo:Mo","Mo:Mo",120],["Jhol Mo:Mo","Mo:Mo",150],["Fry Mo:Mo","Mo:Mo",160],["Crunchy Mo:Mo","Mo:Mo",190],["Chilly Mo:Mo","Mo:Mo",195],
 ["Chicken Burger","Burger",150],["Veg Burger","Burger",150],["Chicken Cheese Burger","Burger",150],
 ["Potato Spring","Snacks",150],["French Fry","Snacks",150],["Chips Chilly","Snacks",150],["Sausage","Snacks",50],["Corn Dog","Snacks",150],["Cheese Corn Dog","Snacks",180],
 ["Chicken Chowmein","Noodles",130,"Half Rs. 75"],["Veg Chowmein","Noodles",100],["Egg Chowmein","Noodles",130],["Veg Thukpa","Noodles",120],["Chicken Thukpa","Noodles",150],["Mix Thukpa","Noodles",190],
@@ -11,6 +11,7 @@ const emoji=(c:string)=>c==="Drinks"?"🥤":c==="Burger"?"🍔":c==="Noodles"?"�
 ["Plain Lassi","Drinks",100],["Banana Lassi","Drinks",130],["Black Tea","Drinks",25],["Milk Tea","Drinks",30],["Lemon Tea","Drinks",30],["Black Coffee","Drinks",60],["Milk Coffee","Drinks",80],["Cold Drink","Drinks",70],["Frooti","Drinks",30]
 ].map((x,i)=>({id:i+1,name:String(x[0]),category:String(x[1]),price:Number(x[2]),note:x[3]?String(x[3]):undefined}));
 
+const emoji=(c:string)=>c==="Drinks"?"🥤":c==="Burger"?"🍔":c==="Noodles"?"🍜":c==="Chicken"?"🍗":c==="Roll"?"🌯":c==="Mo:Mo"?"🥟":c==="Street food"?"🥣":"🍟";
 export default function Home(){
  const [foods,setFoods]=useState(defaultFoods);
  // eslint-disable-next-line react-hooks/set-state-in-effect
