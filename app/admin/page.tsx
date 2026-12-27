@@ -1,13 +1,13 @@
 "use client";
 import {useEffect,useState} from "react";
-type Item={id:number;name:string;category:string;price:number;note?:string;image?:string};
+type Item={id:number;name:string;category:string;price:number;note?:string;image?:string;description?:string;ingredients?:string};
 export default function Admin(){
   const [items,setItems]=useState<Item[]>([]);
   const [editing,setEditing]=useState<Item|null>(null);
-  const [form,setForm]=useState({name:"",category:"",price:"",note:"",image:""});
+  const [form,setForm]=useState({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(()=>{try{setItems(JSON.parse(localStorage.getItem("foods")||"[]"))}catch{}},[]);
-  const save=()=>{const id=editing?.id||Date.now();const next={id,...form,price:Number(form.price),note:form.note||undefined,image:form.image||undefined};const list=editing?items.map(x=>x.id===editing.id?next:x):[...items,next];setItems(list);localStorage.setItem("foods",JSON.stringify(list));setForm({name:"",category:"",price:"",note:"",image:""});setEditing(null)};
+  const save=()=>{const id=editing?.id||Date.now();const next={id,...form,price:Number(form.price),note:form.note||undefined,image:form.image||undefined,description:form.description||undefined,ingredients:form.ingredients||undefined};const list=editing?items.map(x=>x.id===editing.id?next:x):[...items,next];setItems(list);localStorage.setItem("foods",JSON.stringify(list));setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});setEditing(null)};
   const remove=(id:number)=>{const next=items.filter(x=>x.id!==id);setItems(next);localStorage.setItem("foods",JSON.stringify(next))};
   const start=(x:Item)=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||""})};
   return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
@@ -19,8 +19,10 @@ export default function Admin(){
       <input placeholder="Price (Rs.)" type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} required />
       <input placeholder="Note (optional)" value={form.note} onChange={e=>setForm({...form,note:e.target.value})} />
       <input placeholder="Image URL" value={form.image} onChange={e=>setForm({...form,image:e.target.value})} />
+      <textarea placeholder="Description" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} />
+      <textarea placeholder="Ingredients" value={form.ingredients} onChange={e=>setForm({...form,ingredients:e.target.value})} />
       <button type="submit" style={{padding:10}}>{editing?"Update Food":"Add Food"}</button>
-      {editing&&<button type="button" onClick={()=>{setEditing(null);setForm({name:"",category:"",price:"",note:"",image:""})}}>Cancel</button>}
+      {editing&&<button type="button" onClick={()=>{setEditing(null);setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""})}}>Cancel</button>}
     </form>
     <h2>Menu ({items.length})</h2>
     <table style={{width:"100%",borderCollapse:"collapse"}}>

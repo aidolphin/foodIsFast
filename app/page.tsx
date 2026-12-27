@@ -15,8 +15,8 @@ const emoji=(c:string)=>c==="Drinks"?"🥤":c==="Burger"?"🍔":c==="Noodles"?"�
 export default function Home(){
  const [foods,setFoods]=useState(defaultFoods);
  // eslint-disable-next-line react-hooks/set-state-in-effect
- useEffect(()=>{try{const s=localStorage.getItem("foods");if(s){const parsed=JSON.parse(s);setFoods(parsed.map((x:{name:string;category:string;price:number;note?:string;image?:string},i:number)=>({id:i+1,name:String(x.name),category:String(x.category),price:Number(x.price),note:x.note,image:x.image})))}}catch{}},[]);
- const cats=["All",...new Set(foods.map(x=>x.category))];
+ useEffect(()=>{try{const s=localStorage.getItem("foods");if(s){const parsed=JSON.parse(s);setFoods(parsed.map((x:{name:string;category:string;price:number;note?:string;image?:string;description?:string;ingredients?:string},i:number)=>({id:i+1,name:String(x.name),category:String(x.category),price:Number(x.price),note:x.note,image:x.image,description:x.description,ingredients:x.ingredients})))}}catch{}},[]);
+ const cats=["All","Meet & Chicken Snacks",...new Set(foods.map(x=>x.category))];
  const[cat,setCat]=useState("All"),[q,setQ]=useState(""),[cart,setCart]=useState<Record<number,number>>({}),[open,setOpen]=useState(false),[checkout,setCheckout]=useState(false),[nav,setNav]=useState(false),[address,setAddress]=useState(""),[locBusy,setLocBusy]=useState(false);
  const shown=useMemo(()=>foods.filter(x=>(cat==="All"||x.category===cat)&&x.name.toLowerCase().includes(q.toLowerCase())),[cat,q,foods]);
  const selected=foods.filter(x=>cart[x.id]);const count=Object.values(cart).reduce((a,b)=>a+b,0);const total=selected.reduce((a,x)=>a+x.price*cart[x.id],0);
