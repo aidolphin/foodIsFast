@@ -1,5 +1,7 @@
 "use client";
+/* eslint-disable react-hooks/set-state-in-effect */
 import {useEffect,useState} from "react";
+import type {FormEvent} from "react";
 import {defaultFoods} from "../page";
 type Item={id:number;name:string;category:string;price:number;note?:string;image?:string;description?:string;ingredients?:string};
 const USER="admin",PASS="admin123";
@@ -11,10 +13,24 @@ export default function Admin(){
   const [user,setUser]=useState("");
   const [pass,setPass]=useState("");
   const [error,setError]=useState("");
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem("foods")||"[]");setItems(saved.length?saved:defaultFoods);setAuth(localStorage.getItem("adminAuth")==="yes")}catch{setItems(defaultFoods)}},[]);
-  const login=(e:React.FormEvent)=>{e.preventDefault();if(user===USER&&pass===PASS){localStorage.setItem("adminAuth","yes");setAuth(true);setError("")}else setError("Invalid username or password")};
+
+  useEffect(()=>{
+    try{
+      const saved=JSON.parse(localStorage.getItem("foods")||"[]");
+      setItems(saved.length?saved:defaultFoods);
+      setAuth(localStorage.getItem("adminAuth")==="yes");
+    }catch{setItems(defaultFoods)}
+  },[]);
+
+  const login=(e:FormEvent)=>{
+    e.preventDefault();
+    if(user===USER&&pass===PASS){localStorage.setItem("adminAuth","yes");setAuth(true);setError("")}
+    else setError("Invalid username or password")
+  };
   const logout=()=>{localStorage.removeItem("adminAuth");setAuth(false);setItems([]);setUser("");setPass("")};
+  const editItem=(x:Item)=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||"",image:x.image||"",description:x.description||"",ingredients:x.ingredients||""})};
+  const deleteItem=(id:number)=>{const next=items.filter(y=>y.id!==id);setItems(next);localStorage.setItem("foods",JSON.stringify(next))};
+
   if(!auth) return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif",display:"grid",placeItems:"center",minHeight:"100vh"}}>
     <form onSubmit={login} style={{display:"grid",gap:12,maxWidth:340,padding:24,border:"1px solid #ddd",borderRadius:12}}>
       <h1 style={{fontSize:1.6,margin:0}}>ORICO ONE</h1>
@@ -25,6 +41,7 @@ export default function Admin(){
       <button type="submit" style={{padding:10,fontWeight:900}}>Login</button>
     </form>
   </main>;
+
   return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif",lineHeight:1.5}}>
     <nav className="adminNav"><span style={{lineHeight:1.2}}><strong style={{letterSpacing:".1em",display:"block",fontSize:"1.5rem"}}>ORICO ONE</strong><small style={{color:"#ff5c1a",fontSize:".65rem",letterSpacing:".13em",textTransform:"uppercase"}}>by foodisfast</small></span><button onClick={logout} style={{background:"#ff5c1a",color:"#fff",border:0,borderRadius:8,padding:"8px 12px",cursor:"pointer"}}>Logout</button></nav>
     <div id="admin" style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
@@ -43,7 +60,12 @@ export default function Admin(){
       <h2>Menu ({items.length})</h2>
       <table style={{width:"100%",borderCollapse:"collapse",margin:"18px 0"}}>
         <thead><tr style={{textAlign:"left",borderBottom:"2px solid #ddd",padding:12}}><th>Name</th><th>Category</th><th>Price</th><th>Actions</th></tr></thead>
-        <tbody>{items.map(x=><tr key={x.id} style={{borderBottom:"1px solid #eee",padding:12}}><td>{x.name}</td><td>{x.category}</td><td>Rs. {x.price}</td><td><button onClick={()=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||"",image:x.image||"",description:x.description||"",ingredients:x.ingredients||"")}}>Edit</button> <button onClick={()=>{const next=items.filter(y=>y.id!==x.id);setItems(next);localStorage.setItem("foods",JSON.stringify(next))}} style={{color:"#c00"}}>Delete</button></td></tr>)}</tbody>
+        <tbody>{items.map(x=>(
+          <tr key={x.id} style={{borderBottom:"1px solid #eee",padding:12}}>
+            <td>{x.name}</td><td>{x.category}</td><td>Rs. {x.price}</td>
+            <td><button onClick={()=>editItem(x)}>Edit</button> <button onClick={()=>deleteItem(x.id)} style={{color:"#c00"}}>Delete</button></td>
+          </tr>
+        ))}</tbody>
       </table>
     </div>
   </main>;
