@@ -1,36 +1,38 @@
 "use client";
-/* eslint-disable react-hooks/set-state-in-effect */
 import {useEffect,useState} from "react";
 import type {FormEvent} from "react";
 import {defaultFoods} from "../../lib/foods";
 type Item={id:number;name:string;category:string;price:number;note?:string;image?:string;description?:string;ingredients?:string};
-const USER="admin",PASS="admin123";
 export default function Admin(){
-  const [items,setItems]=useState<Item[]>([]);
+  const [items,setItems]=useState<Item[]>(defaultFoods);
   const [editing,setEditing]=useState<Item|null>(null);
   const [form,setForm]=useState({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});
   const [auth,setAuth]=useState(false);
   const [user,setUser]=useState("");
   const [pass,setPass]=useState("");
   const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+
+  const load=async()=>{try{const r=await fetch("/api/foods");const d=await r.json();if(d.foods?.length)setItems(d.foods)}catch{setItems(defaultFoods)}};
 
   useEffect(()=>{
-    try{
-      const saved=JSON.parse(localStorage.getItem("foods")||"[]");
-      setItems(saved.length?saved:defaultFoods);
-      setAuth(localStorage.getItem("adminAuth")==="yes");
-    }catch{setItems(defaultFoods)}
+    fetch("/api/admin/me").then(r=>r.json()).then(d=>{if(d.auth){setAuth(true);load()}}).catch(()=>{});
   },[]);
 
-  const login=(e:FormEvent)=>{
+  const login=async(e:FormEvent)=>{
     e.preventDefault();
-    if(user===USER&&pass===PASS){localStorage.setItem("adminAuth","yes");setAuth(true);setError("")}
-    else setError("Invalid username or password")
+    setBusy(true);setError("");
+    try{
+      const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:user,password:pass})});
+      if(!r.ok){setError("Invalid username or password");return}
+      setAuth(true);await load();
+    }catch{setError("Something went wrong")}
+    finally{setBusy(false)}
   };
-  const logout=()=>{localStorage.removeItem("adminAuth");setAuth(false);setItems([]);setUser("");setPass("")};
-  const backToSite=()=>{localStorage.removeItem("adminAuth");window.location.href="/"};
+  const logout=async()=>{try{await fetch("/api/admin/logout",{method:"POST"})}catch{};setAuth(false);setItems(defaultFoods);setUser("");setPass("")};
+  const backToSite=()=>{window.location.href="/"};
   const editItem=(x:Item)=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||"",image:x.image||"",description:x.description||"",ingredients:x.ingredients||""})};
-  const deleteItem=(id:number)=>{const next=items.filter(y=>y.id!==id);setItems(next);localStorage.setItem("foods",JSON.stringify(next))};
+  const deleteItem=async(id:number)=>{try{await fetch("/api/foods",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});await load()}catch{setError("Delete failed")}};
 
   if(!auth) return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif",display:"grid",placeItems:"center",minHeight:"100vh"}}>
     <form onSubmit={login} className="adminLogin">
@@ -39,7 +41,7 @@ export default function Admin(){
       <input placeholder="Username" value={user} onChange={e=>setUser(e.target.value)} required />
       <input type="password" placeholder="Password" value={pass} onChange={e=>setPass(e.target.value)} required />
       {error&&<p style={{color:"#c00",margin:0}}>{error}</p>}
-      <button type="submit">Login</button>
+      <button type="submit" disabled={busy}>{busy?"Logging in…":"Login"}</button>
       <button type="button" className="backBtn" onClick={backToSite}>← Back to website</button>
     </form>
   </main>;
@@ -49,14 +51,14 @@ export default function Admin(){
     <div id="admin" style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
       <h1 style={{fontSize:1.8}}>Food Admin Dashboard</h1>
       <p style={{color:"#555"}}>Edit the menu</p>
-      <form onSubmit={e=>{e.preventDefault();const id=editing?.id||Date.now();const next={id,...form,price:Number(form.price),note:form.note||undefined,image:form.image||undefined,description:form.description||undefined,ingredients:form.ingredients||undefined};const list=editing?items.map(x=>x.id===editing.id?next:x):[...items,next];setItems(list);localStorage.setItem("foods",JSON.stringify(list));setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});setEditing(null)}} className="adminForm">
+      <form onSubmit={async e=>{e.preventDefault();setBusy(true);const payload={name:form.name,category:form.category,price:Number(form.price),note:form.note||undefined,image:form.image||undefined,description:form.description||undefined,ingredients:form.ingredients||undefined};try{if(editing){await fetch("/api/foods",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:editing.id,...payload})})}else{await fetch("/api/foods",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})};setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});setEditing(null);await load()}catch{setError("Save failed")}finally{setBusy(false)}}} className="adminForm">
         <input placeholder="Food name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required />
         <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} required><option value="">Category</option><option>Mo:Mo</option><option>Burger</option><option>Roll</option><option>Snacks</option><option>Noodles</option><option>Thukpa</option><option>Chicken</option><option>Street food</option><option>Hot Beverages</option><option>Cold Drinks & Lassi</option><option>Drinks</option><option>Meet & Chicken Snacks</option></select>
         <input placeholder="Price (Rs.)" type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} required />
         <input placeholder="Image URL" value={form.image} onChange={e=>setForm({...form,image:e.target.value})} />
         <textarea placeholder="Description" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} />
         <textarea placeholder="Ingredients" value={form.ingredients} onChange={e=>setForm({...form,ingredients:e.target.value})} />
-        <button type="submit" style={{padding:10}}>{editing?"Update Food":"Add Food"}</button>
+        <button type="submit" disabled={busy}>{busy?"Saving…":editing?"Update Food":"Add Food"}</button>
         {editing&&<button type="button" onClick={()=>{setEditing(null);setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""})}}>Cancel</button>}
       </form>
       <h2>Menu ({items.length})</h2>
