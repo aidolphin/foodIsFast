@@ -16,7 +16,7 @@ export default function Admin(){
   const token=()=>localStorage.getItem("admin_token")||"";
   const headers=()=>({Authorization:`Bearer ${token()}`,"Content-Type":"application/json"});
 
-  const load=async()=>{try{const r=await fetch("/api/foods",{headers:headers()});const d=await r.json();if(d.foods?.length)setItems(d.foods)}catch{setItems(defaultFoods)}};
+  const load=async()=>{try{const r=await fetch("/api/foods",{headers:headers()});if(r.status===401){localStorage.removeItem("admin_token");setAuth(false);setError("Session expired, please login again");return}const d=await r.json();if(d.foods?.length)setItems(d.foods)}catch{setItems(defaultFoods)}};
 
   useEffect(()=>{
     fetch("/api/admin/me",{headers:headers()}).then(r=>r.json()).then(d=>{if(d.auth){setAuth(true);load()}}).catch(()=>{});
