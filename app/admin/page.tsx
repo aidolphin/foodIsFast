@@ -34,7 +34,7 @@ export default function Admin(){
     }catch{setError("Something went wrong")}
     finally{setBusy(false)}
   };
-  const logout=()=>{setToken("");setAuth(false);setItems(defaultFoods);setUser("");setPass("")};
+  const logout=async()=>{try{await fetch("/api/admin/logout",{method:"POST",headers:headers()})}catch{};setToken("");setAuth(false);setItems(defaultFoods);setUser("");setPass("")};
   const backToSite=()=>{window.location.href="/"};
   const editItem=(x:Item)=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||"",image:x.image||"",description:x.description||"",ingredients:x.ingredients||""})};
   const deleteItem=async(id:number)=>{try{const r=await fetch("/api/foods",{method:"DELETE",headers:headers(),body:JSON.stringify({id})});if(!r.ok){setError("Delete failed");return}await load()}catch{setError("Delete failed")}};

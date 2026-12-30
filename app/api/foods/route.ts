@@ -3,7 +3,7 @@ import { foods } from "../../../db/schema";
 import { verifyToken } from "../../../lib/auth";
 import { defaultFoods } from "../../../lib/foods";
 
-const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
+const headers = { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" };
 
 function getToken(request: Request) {
   const auth = request.headers.get("authorization");
