@@ -7,9 +7,9 @@ export async function createToken() {
   return `${payload}.${btoa(String.fromCharCode(...new Uint8Array(sig)))}`;
 }
 
-export async function isAdmin(cookie?: string | null) {
-  if (!cookie) return false;
-  const [payload, sig] = cookie.split(".");
+export async function verifyToken(token?: string | null) {
+  if (!token) return false;
+  const [payload, sig] = token.split(".");
   if (!payload || !sig) return false;
   try {
     const key = await crypto.subtle.importKey("raw", secret(), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);

@@ -4,36 +4,40 @@ import type {FormEvent} from "react";
 import {defaultFoods} from "../../lib/foods";
 type Item={id:number;name:string;category:string;price:number;note?:string;image?:string;description?:string;ingredients?:string};
 export default function Admin(){
-  if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){navigator.serviceWorker.getRegistrations().then(r=>r.forEach(reg=>reg.unregister()));if("caches"in window)caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}
   const [items,setItems]=useState<Item[]>(defaultFoods);
   const [editing,setEditing]=useState<Item|null>(null);
   const [form,setForm]=useState({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});
   const [auth,setAuth]=useState(false);
+  const [token,setToken]=useState("");
   const [user,setUser]=useState("");
   const [pass,setPass]=useState("");
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
 
-  const load=async()=>{try{const r=await fetch("/api/foods",{credentials:"include"});if(r.status===401){localStorage.removeItem("admin_token");setAuth(false);setError("Session expired, please login again");return}const d=await r.json();if(d.foods?.length)setItems(d.foods)}catch{setItems(defaultFoods)}};
+  const headers=()=>({Authorization:`Bearer ${token}`,"Content-Type":"application/json"});
+
+  const load=async()=>{try{const r=await fetch("/api/foods",{headers:headers()});if(r.status===401){setToken("");setAuth(false);setError("Session expired, please login again");return}const d=await r.json();if(d.foods?.length)setItems(d.foods)}catch{setItems(defaultFoods)}};
 
   useEffect(()=>{
-    fetch("/api/admin/me",{credentials:"include"}).then(r=>r.json()).then(d=>{if(d.auth){setAuth(true);load()}}).catch(()=>{});
-  },[]);
+    if(token){fetch("/api/admin/me",{headers:headers()}).then(r=>r.json()).then(d=>{if(d.auth){setAuth(true);load()}else{setToken("");setAuth(false)}}).catch(()=>{})}
+  },[token]);
 
   const login=async(e:FormEvent)=>{
     e.preventDefault();
     setBusy(true);setError("");
     try{
-      const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:user,password:pass}),credentials:"include"});
+      const r=await fetch("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:user,password:pass})});
       if(!r.ok){setError("Invalid username or password");return}
-      setAuth(true);await load();
+      const d=await r.json();
+      if(d.token){setToken(d.token);setAuth(true);await load();}
+      else setError("Login failed");
     }catch{setError("Something went wrong")}
     finally{setBusy(false)}
   };
-  const logout=async()=>{try{await fetch("/api/admin/logout",{method:"POST",credentials:"include"})}catch{};setAuth(false);setItems(defaultFoods);setUser("");setPass("")};
+  const logout=()=>{setToken("");setAuth(false);setItems(defaultFoods);setUser("");setPass("")};
   const backToSite=()=>{window.location.href="/"};
   const editItem=(x:Item)=>{setEditing(x);setForm({name:x.name,category:x.category,price:String(x.price),note:x.note||"",image:x.image||"",description:x.description||"",ingredients:x.ingredients||""})};
-  const deleteItem=async(id:number)=>{try{const r=await fetch("/api/foods",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id}),credentials:"include"});if(!r.ok){setError("Delete failed");return}await load()}catch{setError("Delete failed")}};
+  const deleteItem=async(id:number)=>{try{const r=await fetch("/api/foods",{method:"DELETE",headers:headers(),body:JSON.stringify({id})});if(!r.ok){setError("Delete failed");return}await load()}catch{setError("Delete failed")}};
 
   if(!auth) return <main style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif",display:"grid",placeItems:"center",minHeight:"100vh"}}>
     <form onSubmit={login} className="adminLogin">
@@ -52,7 +56,7 @@ export default function Admin(){
     <div id="admin" style={{padding:24,fontFamily:"Arial,Helvetica,sans-serif"}}>
       <h1 style={{fontSize:1.8}}>Food Admin Dashboard</h1>
       <p style={{color:"#555"}}>Edit the menu</p>
-      <form onSubmit={async e=>{e.preventDefault();setBusy(true);const payload={name:form.name,category:form.category,price:Number(form.price),note:form.note||undefined,image:form.image||undefined,description:form.description||undefined,ingredients:form.ingredients||undefined};try{let r;if(editing){r=await fetch("/api/foods",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:editing.id,...payload}),credentials:"include"})}else{r=await fetch("/api/foods",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),credentials:"include"})};if(!r.ok){const err=await r.json().catch(()=>({}));setError(err.error||"Save failed");return};setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});setEditing(null);await load()}catch{setError("Save failed")}finally{setBusy(false)}}} className="adminForm">
+      <form onSubmit={async e=>{e.preventDefault();setBusy(true);const payload={name:form.name,category:form.category,price:Number(form.price),note:form.note||undefined,image:form.image||undefined,description:form.description||undefined,ingredients:form.ingredients||undefined};try{let r;if(editing){r=await fetch("/api/foods",{method:"PATCH",headers:headers(),body:JSON.stringify({id:editing.id,...payload})})}else{r=await fetch("/api/foods",{method:"POST",headers:headers(),body:JSON.stringify(payload)})};if(!r.ok){const err=await r.json().catch(()=>({}));setError(err.error||"Save failed");return};setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});setEditing(null);await load()}catch{setError("Save failed")}finally{setBusy(false)}}} className="adminForm">
         <input placeholder="Food name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required />
         <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} required><option value="">Category</option><option>Mo:Mo</option><option>Burger</option><option>Roll</option><option>Snacks</option><option>Noodles</option><option>Thukpa</option><option>Chicken</option><option>Street food</option><option>Hot Beverages</option><option>Cold Drinks & Lassi</option><option>Drinks</option><option>Meet & Chicken Snacks</option></select>
         <input placeholder="Price (Rs.)" type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} required />

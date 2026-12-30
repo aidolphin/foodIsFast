@@ -8,6 +8,5 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid credentials" }, { status: 401 });
   }
   const token = await createToken();
-  const headers = new Headers({ "Set-Cookie": `admin_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800` });
-  return Response.json({ ok: true }, { headers });
+  return Response.json({ ok: true, token });
 }
