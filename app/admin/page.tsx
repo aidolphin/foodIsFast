@@ -4,6 +4,7 @@ import type {FormEvent} from "react";
 import {defaultFoods} from "../../lib/foods";
 type Item={id:number;name:string;category:string;price:number;note?:string;image?:string;description?:string;ingredients?:string};
 export default function Admin(){
+  if(typeof navigator!=="undefined"&&"serviceWorker"in navigator){navigator.serviceWorker.getRegistrations().then(r=>r.forEach(reg=>reg.unregister()));if("caches"in window)caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}
   const [items,setItems]=useState<Item[]>(defaultFoods);
   const [editing,setEditing]=useState<Item|null>(null);
   const [form,setForm]=useState({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});
