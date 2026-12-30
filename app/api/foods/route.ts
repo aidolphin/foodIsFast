@@ -1,14 +1,9 @@
 import { getDb } from "../../../db";
 import { foods } from "../../../db/schema";
-import { verifyToken } from "../../../lib/auth";
+import { isAdmin } from "../../../lib/auth";
 import { defaultFoods } from "../../../lib/foods";
 
-const headers = { "Content-Type": "application/json" };
-
-function authHeader(request: Request) {
-  const auth = request.headers.get("authorization");
-  return auth?.startsWith("Bearer ") ? auth.slice(7) : null;
-}
+const headers = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 
 export async function GET() {
   try {
@@ -21,7 +16,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  if (!(await verifyToken(authHeader(request)))) return Response.json({ error: "Unauthorized" }, { status: 401, headers });
+  if (!(await isAdmin(request.headers.get("cookie")))) return Response.json({ error: "Unauthorized" }, { status: 401, headers });
   const body = await request.json().catch(() => ({}));
   if (!body.name || !body.category || body.price === undefined) return Response.json({ error: "name, category and price are required" }, { status: 400, headers });
   try {
@@ -42,7 +37,7 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  if (!(await verifyToken(authHeader(request)))) return Response.json({ error: "Unauthorized" }, { status: 401, headers });
+  if (!(await isAdmin(request.headers.get("cookie")))) return Response.json({ error: "Unauthorized" }, { status: 401, headers });
   const body = await request.json().catch(() => ({}));
   const id = Number(body.id);
   if (!id) return Response.json({ error: "id is required" }, { status: 400, headers });
@@ -64,7 +59,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!(await verifyToken(authHeader(request)))) return Response.json({ error: "Unauthorized" }, { status: 401, headers });
+  if (!(await isAdmin(request.headers.get("cookie")))) return Response.json({ error: "Unauthorized" }, { status: 401, headers });
   const body = await request.json().catch(() => ({}));
   const id = Number(body.id);
   if (!id) return Response.json({ error: "id is required" }, { status: 400, headers });
