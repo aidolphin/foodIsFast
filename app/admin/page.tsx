@@ -44,7 +44,7 @@ export default function Admin(){
       <h1 style={{fontSize:1.6,margin:0}}>ORICO ONE</h1>
       <p style={{margin:0,color:"#666"}}>Admin Login</p>
       <input placeholder="Username" value={user} onChange={e=>setUser(e.target.value)} required />
-      <input type="password" placeholder="Password" value={pass} onChange={e=>setPass(e.target.value)} required />
+      <input type="password" placeholder="Password" value={pass} onChange={e=>setPass(e.target.value)} required autoComplete="current-password" />
       {error&&<p style={{color:"#c00",margin:0}}>{error}</p>}
       <button type="submit" disabled={busy}>{busy?"Logging in…":"Login"}</button>
       <button type="button" className="backBtn" onClick={backToSite}>← Back to website</button>
