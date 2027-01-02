@@ -25,6 +25,12 @@ const team = [
     detail:
       "Operations manager overseeing daily workflows, staff coordination and service quality. Ensures every order is cooked fresh and delivered on time.",
   },
+  {
+    name: "Janex Gurung",
+    role: "Head Chef",
+    detail:
+      "Head chef with 9 years of experience across Indian continental, Nepali modern and traditional local restaurants (from local to 5-star), and Chinese cuisine. Known for good motivation and strong training, he also advises on hybrid restaurant-café and food-business operations.",
+  },
 ];
 
 const partners = [
