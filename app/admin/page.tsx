@@ -57,12 +57,12 @@ export default function Admin(){
       <h1 style={{fontSize:1.8}}>Food Admin Dashboard</h1>
       <p style={{color:"#555"}}>Edit the menu</p>
       <form onSubmit={async e=>{e.preventDefault();setBusy(true);const payload={name:form.name,category:form.category,price:Number(form.price),note:form.note||undefined,image:form.image||undefined,description:form.description||undefined,ingredients:form.ingredients||undefined};try{let r;if(editing){r=await fetch("/api/foods",{method:"PATCH",headers:headers(),body:JSON.stringify({id:editing.id,...payload})})}else{r=await fetch("/api/foods",{method:"POST",headers:headers(),body:JSON.stringify(payload)})};if(!r.ok){const err=await r.json().catch(()=>({}));setError(err.error||"Save failed");return};setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""});setEditing(null);await load()}catch{setError("Save failed")}finally{setBusy(false)}}} className="adminForm">
-        <input placeholder="Food name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required />
-        <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} required><option value="">Category</option><option>Mo:Mo</option><option>Burger</option><option>Roll</option><option>Snacks</option><option>Noodles</option><option>Thukpa</option><option>Chicken</option><option>Street food</option><option>Hot Beverages</option><option>Cold Drinks & Lassi</option><option>Drinks</option><option>Meet & Chicken Snacks</option></select>
-        <input placeholder="Price (Rs.)" type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} required />
-        <input placeholder="Image URL" value={form.image} onChange={e=>setForm({...form,image:e.target.value})} />
-        <textarea placeholder="Description" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} />
-        <textarea placeholder="Ingredients" value={form.ingredients} onChange={e=>setForm({...form,ingredients:e.target.value})} />
+        <input name="foodName" placeholder="Food name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required />
+        <select name="category" value={form.category} onChange={e=>setForm({...form,category:e.target.value})} required><option value="">Category</option><option>Mo:Mo</option><option>Burger</option><option>Roll</option><option>Snacks</option><option>Noodles</option><option>Thukpa</option><option>Chicken</option><option>Street food</option><option>Hot Beverages</option><option>Cold Drinks & Lassi</option><option>Drinks</option><option>Meet & Chicken Snacks</option></select>
+        <input name="price" placeholder="Price (Rs.)" type="number" min="0" value={form.price} onChange={e=>setForm({...form,price:e.target.value})} required />
+        <input name="imageUrl" placeholder="Image URL" value={form.image} onChange={e=>setForm({...form,image:e.target.value})} />
+        <textarea name="description" placeholder="Description" value={form.description} onChange={e=>setForm({...form,description:e.target.value})} />
+        <textarea name="ingredients" placeholder="Ingredients" value={form.ingredients} onChange={e=>setForm({...form,ingredients:e.target.value})} />
         <button type="submit" disabled={busy}>{busy?"Saving…":editing?"Update Food":"Add Food"}</button>
         {editing&&<button type="button" onClick={()=>{setEditing(null);setForm({name:"",category:"",price:"",note:"",image:"",description:"",ingredients:""})}}>Cancel</button>}
       </form>
