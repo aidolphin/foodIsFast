@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Header, TopBar } from "../components/header";
-import { Footer } from "../components/footer";
 import { CartProvider } from "../components/cart-context";
 import { CartDrawer } from "../components/cart-drawer";
+import { Chrome } from "../components/chrome";
 
 export const metadata: Metadata = {
   title: "Orico One | Fast Food Delivery in Pokhara",
@@ -19,11 +18,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <body className="antialiased">
         <CartProvider>
-          <TopBar />
-          <Header />
+          <Chrome />
           {children}
           <CartDrawer />
-          <Footer />
         </CartProvider>
         <script src="/register-sw.js" defer />
       </body>
