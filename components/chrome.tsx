@@ -3,15 +3,19 @@ import { usePathname } from "next/navigation";
 import { Header, TopBar } from "./header";
 import { Footer } from "./footer";
 
-export function Chrome() {
+export function ChromeTop() {
   const pathname = usePathname();
-  const hidden = pathname === "/admin" || pathname === "/login";
-  if (hidden) return null;
+  if (pathname === "/admin" || pathname === "/login") return null;
   return (
     <>
       <TopBar />
       <Header />
-      <Footer />
     </>
   );
+}
+
+export function ChromeBottom() {
+  const pathname = usePathname();
+  if (pathname === "/admin" || pathname === "/login") return null;
+  return <Footer />;
 }
