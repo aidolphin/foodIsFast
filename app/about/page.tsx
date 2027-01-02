@@ -48,7 +48,7 @@ const partners = [
   },
 ];
 
-import Reviews from "../../components/reviews";
+import { Reviews } from "../../components/reviews";
 
 export default function About() {
   return (

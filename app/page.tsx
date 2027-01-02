@@ -1,30 +1,59 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
-import {MapPin,Menu,Minus,Phone,Plus,Search,ShoppingBag,Trash2,X,Zap} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { MapPin, Minus, Phone, Plus, Search, ShoppingBag, Trash2, X, Zap } from "lucide-react";
+import { defaultFoods } from "../lib/foods";
+import { useCart } from "../components/cart-context";
+import { Reviews } from "../components/reviews";
 
-import {defaultFoods} from "../lib/foods";
-import Reviews from "../components/reviews";
-const emoji=(c:string)=>c==="Mo:Mo"?"🥟":c==="Burger"?"🍔":c==="Roll"?"🌯":c==="Thukpa"?"🍲":c==="Noodles"?"🍜":c==="Meet & Chicken Snacks"?"🍗":c==="Street food"?"🥣":c==="Cold Drinks & Lassi"?"🥤":c==="Hot Beverages"?"☕":c==="Drinks"?"🥤":"🍟";
-export default function Home(){
- const [foods,setFoods]=useState(defaultFoods);
- // eslint-disable-next-line react-hooks/set-state-in-effect
- useEffect(()=>{fetch("/api/foods").then(r=>r.json()).then(d=>{if(d.foods?.length)setFoods(d.foods.map((x:{name:string;category:string;price:number;note?:string;image?:string;description?:string;ingredients?:string},i:number)=>({id:i+1,name:String(x.name),category:String(x.category),price:Number(x.price),note:x.note,image:x.image,description:x.description,ingredients:x.ingredients})))}).catch(()=>{})},[]);
- const cats=["All",...new Set(foods.map(x=>x.category))];
- const[cat,setCat]=useState("All"),[q,setQ]=useState(""),[cart,setCart]=useState<Record<number,number>>({}),[open,setOpen]=useState(false),[checkout,setCheckout]=useState(false),[nav,setNav]=useState(false),[address,setAddress]=useState(""),[locBusy,setLocBusy]=useState(false),[hasLocation,setHasLocation]=useState(false);
- const shown=useMemo(()=>foods.filter(x=>(cat==="All"||x.category===cat)&&x.name.toLowerCase().includes(q.toLowerCase())),[cat,q,foods]);
- const selected=foods.filter(x=>cart[x.id]);const count=Object.values(cart).reduce((a,b)=>a+b,0);const total=selected.reduce((a,x)=>a+x.price*cart[x.id],0);
- const change=(id:number,d:number)=>setCart(c=>{const n={...c,[id]:Math.max(0,(c[id]||0)+d)};if(!n[id])delete n[id];return n});
- const send=(fd:FormData)=>{const lines=selected.map(x=>`• ${cart[x.id]}× ${x.name} — Rs. ${x.price*cart[x.id]}`);const msg=["⚡ NEW ORICO ONE DELIVERY ORDER","",...lines,"",`Food total: Rs. ${total}`,"Delivery charge: Please confirm","",`Name: ${fd.get("name")||"Not provided"}`,`Phone: ${fd.get("phone")||"Not provided"}`,`Address: ${fd.get("address")||"Not captured"}`,`Landmark: ${fd.get("landmark")||"—"}`,`Notes: ${fd.get("notes")||"—"}`,"Payment: Cash on delivery","","Please confirm availability, delivery charge and arrival time."].join("\n");window.open(`https://wa.me/9779849938844?text=${encodeURIComponent(msg)}`,"_blank","noopener,noreferrer")};
- return <main>
-  <div className="top"><Zap size={15} fill="currentColor"/> Lightning-fast food delivery in Pokhara <span>• Call 984-9938844</span></div>
-  <header><a className="brand" href="#home"><span><b>ORICO ONE</b><small>by Foodisfast</small></span></a><nav className={nav?"show":""}><a href="#menu" onClick={()=>setNav(false)}>Menu</a><a href="/delivery" onClick={()=>setNav(false)}>Delivery</a><a href="/about" onClick={()=>setNav(false)}>About</a><a href="/contact" onClick={()=>setNav(false)}>Contact</a></nav><div className="actions"><a className="call" href="tel:+9779849938844"><Phone size={18}/><span>Call now</span></a><button className="cartBtn" onClick={()=>setOpen(true)}><ShoppingBag size={19}/><span>Cart</span><b>{count}</b></button><button className="navBtn" onClick={()=>setNav(!nav)} aria-label="Menu">{nav?<X/>:<Menu/>}</button></div></header>
-  <section className="hero" id="home"><div className="heroCopy"><div className="eyebrow">Pokhara&apos;s late-night fast food</div><h1>Hot food.<br/><em>Here in a flash.</em></h1><p>Fresh Mo:Mo, burgers, rolls and street-food favourites delivered from Gairapatan to your door.</p><div className="heroButtons"><a className="primary" href="#menu"><Zap fill="currentColor"/>Order food now</a><a className="secondary" href="https://share.google/6BatWZGNKdDSpaNTy" target="_blank"><MapPin/>Find us</a><a className="secondary" href="https://share.google/vX9pjExMLOpfSdEET" target="_blank" rel="noopener noreferrer">★ Google reviews</a></div><div className="trust"><div><b>5★</b><small>Customer reviews</small></div><div><b>Fresh</b><small>Made to order</small></div><div><b>Late</b><small>Open until 4 AM*</small></div></div><div className="trust"><div><b>★</b><small><a href="https://share.google/vX9pjExMLOpfSdEET" target="_blank" rel="noopener noreferrer">Google reviews</a></small></div></div></div><div className="heroPic"><div className="heroMid"><span className="heroSym">🛵</span><span>FOODISFAST</span><span className="heroSym">🍔</span></div><div className="speed"><Zap fill="currentColor"/><span><b>FAST DELIVERY</b><small>Across nearby Pokhara</small></span></div><div className="float"><small>Most ordered</small><b>Crunchy Mo:Mo</b><span>Rs. 190</span></div></div></section>
-  <section className="menu" id="menu"><div className="sectionHead"><div><span>CHOOSE YOUR CRAVING</span><h2>What are you hungry for?</h2></div><label className="search"><Search/><input aria-label="Search menu" placeholder="Search the menu" value={q} onChange={e=>setQ(e.target.value)}/></label></div><div className="cats">{cats.map(c=><button key={c} className={cat===c?"active":""} onClick={()=>setCat(c)}>{c}</button>)}</div><div className="grid">{shown.map(x=><article className="food" key={x.id}><div className="foodIcon">{x.image?<img src={x.image} alt={x.name}/>:emoji(x.category)}</div><div className="foodInfo"><h3>{x.name}</h3><p>{x.category} • {x.note||"Freshly prepared"}</p>{x.description&&<p>{x.description}</p>}{x.ingredients&&<p>Ingredients: {x.ingredients}</p>}<div><b>Rs. {x.price}</b>{cart[x.id]?<div className="qty"><button onClick={()=>change(x.id,-1)}><Minus/></button><span>{cart[x.id]}</span><button onClick={()=>change(x.id,1)}><Plus/></button></div>:<button className="add" onClick={()=>change(x.id,1)}><Plus/>Add</button>}</div></div></article>)}</div>{!shown.length&&<div className="empty">No item found. Try another search.</div>}</section>
-  <section className="steps" id="delivery"><div><Zap fill="currentColor"/><span><small>ORDER</small><b>Pick your favourites</b></span></div><div><MapPin/><span><small>ADDRESS</small><b>Tell us where you are</b></span></div><div><ShoppingBag/><span><small>DELIVERY</small><b>We confirm and bring it</b></span></div></section>
-  
-  <Reviews />
-  <footer id="contact"><div className="foot"><div><h3>ORICO ONE</h3><p>Fast food for fast lives.</p></div><div><h4>VISIT</h4><p>4 Gairapatan–Tersapatti Rd<br/>Pokhara 33700, Nepal</p><a href="https://share.google/6BatWZGNKdDSpaNTy" target="_blank">Open Google Maps</a><a href="https://share.google/vX9pjExMLOpfSdEET" target="_blank" rel="noopener noreferrer">Check Google reviews</a></div><div><h4>ORDER</h4><a href="tel:+9779849938844">984-9938844</a><a href="mailto:oricoone@gmail.com">oricoone@gmail.com</a></div><div><h4>FOLLOW</h4><p className="social"><a aria-label="Facebook" href="https://www.facebook.com/oricoone" target="_blank">f</a><a aria-label="Instagram" href="https://www.instagram.com/oricoone" target="_blank">◎</a><a aria-label="TikTok" href="https://www.tiktok.com/@oricoone" target="_blank">♪</a></p></div></div><div className="copyright"><span>© 2026 Orico One • A Foodisfast company</span><a href="https://quantumla.it.com" target="_blank">Created by Quantum Leaf Automation</a></div></footer>
-  {count>0&&<button className="mobileCart" onClick={()=>setOpen(true)}><span><ShoppingBag/> {count} items</span><b>View cart • Rs. {total}</b></button>}
-  {open&&<div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&setOpen(false)}><aside aria-label="Your cart">{!checkout?<><div className="cartHead"><div><small>YOUR ORDER</small><h2>Cart ({count})</h2></div><button onClick={()=>setOpen(false)}><X/></button></div><div className="cartList">{selected.length?selected.map(x=><div className="cartItem" key={x.id}><div><b>{x.name}</b><small>Rs. {x.price} each</small></div><div className="qty"><button onClick={()=>change(x.id,-1)}>{cart[x.id]===1?<Trash2/>:<Minus/>}</button><span>{cart[x.id]}</span><button onClick={()=>change(x.id,1)}><Plus/></button></div><b>Rs. {x.price*cart[x.id]}</b></div>):<div className="cartEmpty"><ShoppingBag/><h3>Your cart is empty</h3><p>Add something delicious from the menu.</p></div>}</div>{selected.length>0&&<div className="summary"><p><span>Food total</span><b>Rs. {total}</b></p><p><span>Delivery charge</span><b>Confirmed by restaurant</b></p><small>Final delivery time and charge depend on your location.</small><button className="checkout" onClick={()=>setCheckout(true)}>Continue to delivery <Zap fill="currentColor"/></button></div>}</>:<form action={send}><button type="button" className="back" onClick={()=>setCheckout(false)}>← Back to cart</button><h2>Delivery details</h2><p>We will open WhatsApp with your complete order for confirmation.</p><label>Full name (optional)<input name="name" placeholder="Your name"/></label><label>Phone number (optional)<input name="phone" inputMode="tel" pattern="[0-9+ -]{7,15}" placeholder="98XXXXXXXX"/></label><label>Delivery address (auto-filled from location or type manually)<textarea name="address" rows={3} placeholder="Use GPS location below or type your address" value={address} onChange={e=>{setAddress(e.target.value);if(e.target.value.trim())setHasLocation(true)}}/></label><button type="button" className="checkout" disabled={locBusy} onClick={()=>{if(!navigator.geolocation){alert("Geolocation not supported by your browser");return} setLocBusy(true);navigator.geolocation.getCurrentPosition(p=>{const {latitude,longitude}=p.coords; setAddress(`https://maps.google.com/?q=${latitude},${longitude}`); setHasLocation(true); setLocBusy(false);},(err)=>{setLocBusy(false);if(err.code===1)alert("Location permission denied. Please allow location access in browser settings.");else if(err.code===2)alert("Location unavailable. Try again or enter address manually.");else alert("Location request timed out. Try again.");}, {enableHighAccuracy:true,timeout:10000,maximumAge:0});}}>{locBusy?"Locating…":hasLocation?"📍 Location captured ✓":"📍 Use my current location (required)"}</button><label>Nearby landmark<input name="landmark" placeholder="Optional"/></label><label>Order notes<textarea name="notes" rows={2} placeholder="Spice level or special request"/></label><div className="pay"><span>Payment</span><b>Cash on delivery</b></div><button className="checkout" disabled={!hasLocation&&!address.trim()}>{hasLocation||address.trim()?"Send order on WhatsApp":"Capture location or enter address"}</button><small>Nothing is charged now. Orico One will confirm your order.</small></form>}</aside></div>}
- </main>
+const emoji = (c: string) =>
+  c === "Mo:Mo" ? "🥟" : c === "Burger" ? "🍔" : c === "Roll" ? "🌯" : c === "Thukpa" ? "🍲" : c === "Noodles" ? "🍜" : c === "Meet & Chicken Snacks" ? "🍗" : c === "Street food" ? "🥣" : c === "Cold Drinks & Lassi" ? "🥤" : c === "Hot Beverages" ? "☕" : c === "Drinks" ? "🥤" : "🍟";
+
+export default function Home() {
+  const {
+    foods, setFoods, cart, change, removeFromCart, addToCart,
+    open, setOpen, checkout, setCheckout,
+    address, setAddress, hasLocation, setHasLocation, locBusy, setLocBusy, send, count, total,
+  } = useCart();
+
+  useEffect(() => {
+    fetch("/api/foods")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.foods?.length)
+          setFoods(
+            d.foods.map((x: { name: string; category: string; price: number; note?: string; image?: string; description?: string; ingredients?: string }, i: number) => ({
+              id: i + 1, name: String(x.name), category: String(x.category), price: Number(x.price),
+              note: x.note, image: x.image, description: x.description, ingredients: x.ingredients,
+            }))
+          );
+      })
+      .catch(() => {});
+  }, [setFoods]);
+
+  const cats = ["All", ...new Set(foods.map((x) => x.category))];
+  const [cat, setCat] = useState("All"), [q, setQ] = useState("");
+  const shown = useMemo(() => foods.filter((x) => (cat === "All" || x.category === cat) && x.name.toLowerCase().includes(q.toLowerCase())), [cat, q, foods]);
+
+  const getLocation = () => {
+    if (!navigator.geolocation) { alert("Geolocation not supported by your browser"); return; }
+    setLocBusy(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { setAddress(`${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`); setHasLocation(true); setLocBusy(false); },
+      () => setLocBusy(false)
+    );
+  };
+
+  return (
+    <main>
+      <section className="hero" id="home"><div className="heroCopy"><div className="eyebrow">Pokhara&apos;s late-night fast food</div><h1>Hot food.<br/><em>Here in a flash.</em></h1><p>Fresh Mo:Mo, burgers, rolls and street-food favourites delivered from Gairapatan to your door.</p><div className="heroButtons"><a className="primary" href="#menu"><Zap fill="currentColor" />Order food now</a><a className="secondary" href="https://share.google/6BatWZGNKdDSpaNTy" target="_blank" rel="noopener noreferrer"><MapPin />Find us</a><a className="secondary" href="https://share.google/vX9pjExMLOpfSdEET" target="_blank" rel="noopener noreferrer">★ Google reviews</a></div><div className="trust"><div><b>5★</b><small>Customer reviews</small></div><div><b>Fresh</b><small>Made to order</small></div><div><b>Late</b><small>Open until 4 AM*</small></div></div><div className="trust"><div><b>★</b><small><a href="https://share.google/vX9pjExMLOpfSdEET" target="_blank" rel="noopener noreferrer">Google reviews</a></small></div></div></div><div className="heroPic"><div className="heroMid"><span className="heroSym">🛵</span><span>FOODISFAST</span><span className="heroSym">🍔</span></div><div className="speed"><Zap fill="currentColor" /><span><b>FAST DELIVERY</b><small>Across nearby Pokhara</small></span></div><div className="float"><small>Most ordered</small><b>Crunchy Mo:Mo</b><span>Rs. 190</span></div></div></section>
+
+      <section className="menu" id="menu"><div className="sectionHead"><div><span>CHOOSE YOUR CRAVING</span><h2>What are you hungry for?</h2></div><label className="search"><Search /><input aria-label="Search menu" placeholder="Search the menu" value={q} onChange={(e) => setQ(e.target.value)} /></label></div><div className="cats">{cats.map((c) => <button key={c} className={cat === c ? "active" : ""} onClick={() => setCat(c)}>{c}</button>)}</div><div className="grid">{shown.map((x) => <article className="food" key={x.id}><div className="foodIcon">{x.image ? <img src={x.image} alt={x.name} /> : emoji(x.category)}</div><div className="foodInfo"><h3>{x.name}</h3><p>{x.category} • {x.note || "Freshly prepared"}</p>{x.description && <p>{x.description}</p>}{x.ingredients && <p>Ingredients: {x.ingredients}</p>}<div><b>Rs. {x.price}</b>{cart[x.id] ? <div className="qty"><button onClick={() => cart[x.id] === 1 ? removeFromCart(x.id) : change(x.id, -1)}><Minus /></button><span>{cart[x.id]}</span><button onClick={() => change(x.id, 1)}><Plus /></button></div> : <button className="add" onClick={() => addToCart(x.id)}><Plus />Add</button>}</div></div></article>)}</div>{!shown.length && <div className="empty">No item found. Try another search.</div>}</section>
+
+      <section className="steps" id="delivery"><div><Zap fill="currentColor" /><span><small>ORDER</small><b>Pick your favourites</b></span></div><div><MapPin /><span><small>ADDRESS</small><b>Tell us where you are</b></span></div><div><ShoppingBag /><span><small>DELIVERY</small><b>We confirm and bring it</b></span></div></section>
+
+      <Reviews />
+
+      {count > 0 && <button className="mobileCart" onClick={() => setOpen(true)}><span><ShoppingBag /> {count} items</span><b>View cart • Rs. {total}</b></button>}
+    </main>
+  );
 }

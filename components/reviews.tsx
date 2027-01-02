@@ -16,7 +16,7 @@ const reviews = [
   { name: "Sandesh Bhandari", text: "Great food and fast service. The momo was juicy and flavorful with a great chutney. The burger and rolls have great filling and well seasoned.", rating: 5, date: "1 week ago" },
 ];
 
-export default function Reviews() {
+export function Reviews() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
