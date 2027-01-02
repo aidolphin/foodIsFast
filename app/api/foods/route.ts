@@ -48,7 +48,6 @@ export async function PATCH(request: Request) {
   const id = Number(body.id);
   if (!id) return Response.json({ error: "id is required" }, { status: 400, headers });
   try {
-    const db = getDb();
     const updates: Record<string, unknown> = {};
     if (body.name !== undefined) updates.name = String(body.name);
     if (body.category !== undefined) updates.category = String(body.category);
@@ -74,8 +73,8 @@ export async function DELETE(request: Request) {
   const id = Number(body.id);
   if (!id) return Response.json({ error: "id is required" }, { status: 400, headers });
   try {
-    const db = getDb();
-    await db.delete(foods).where(foods.id === id);
+    const stmt = env.DB.prepare("DELETE FROM foods WHERE id = ?");
+    await stmt.bind(id).run();
     return Response.json({ ok: true }, { headers });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "Failed" }, { status: 500, headers });
