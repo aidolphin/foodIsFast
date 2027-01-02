@@ -9,25 +9,43 @@ export const metadata: Metadata = {
 const team = [
   {
     name: "Sargam Adhikari",
-    role: "CEO & Co-founder",
-    detail: "Co-founder of Orico One and also founder of ORICO ONE RESTAURANT.",
+    role: "Founder & CEO",
+    detail:
+      "Founder of ORICO ONE company and co-founder of Food is Fast. CEO of both companies. Leads vision, strategy and day-to-day operations across the brand.",
   },
   {
     name: "Manish Gurung",
     role: "Team",
-    detail: "Operations and customer experience.",
+    detail:
+      "Core team member supporting daily operations, customer experience and on-ground coordination at Orico One.",
   },
   {
     name: "Babita Adhikari",
-    role: "Team",
-    detail: "Operations and customer experience.",
+    role: "Operations Manager",
+    detail:
+      "Operations manager overseeing daily workflows, staff coordination and service quality. Ensures every order is cooked fresh and delivered on time.",
   },
 ];
 
 const partners = [
-  { name: "Quantum Leaf Automation", role: "Technology Partner" },
-  { name: "Dolphin", role: "Technology Partner" },
-  { name: "Samrachana Panta", role: "International Business Advisor & Finance Advisor" },
+  {
+    name: "Quantum Leaf Automation",
+    role: "Technology Partner",
+    detail:
+      "Our technology partner powering the digital platform, automation and infrastructure behind Orico One. Visit quantumla.it.com to learn more about their work.",
+  },
+  {
+    name: "Dolphin",
+    role: "Founder & CEO | Full-Stack Architect",
+    detail:
+      "Founder & CEO and Full-Stack Architect. Ventures: Quantum Leaf Automation & UNVR Tech. Tech: Rust, Python, JavaScript. Focus: AI, automation and human-friendly open-source systems. Philosophy: Say 'No' to limits. Build what others won't. Open to investors and visionary collaborations. Co-founder of Food is Fast and advisor to Food is Fast.",
+  },
+  {
+    name: "Samrachana Panta",
+    role: "International Business Advisor & Finance Advisor",
+    detail:
+      "Investment collaborator and advisor supporting international business expansion, finance strategy and growth planning for Orico One.",
+  },
 ];
 
 import Reviews from "../../components/reviews";
@@ -158,7 +176,8 @@ export default function About() {
               }}
             >
               <h3 style={{ margin: "0 0 6px", fontSize: "1.1rem" }}>{p.name}</h3>
-              <p style={{ margin: 0, color: "#736f65", fontSize: ".92rem" }}>{p.role}</p>
+              <p style={{ margin: "0 0 10px", color: "#ff5c1a", fontWeight: 900, fontSize: ".85rem" }}>{p.role}</p>
+              {p.detail && <p style={{ margin: 0, color: "#736f65", fontSize: ".92rem", lineHeight: 1.6 }}>{p.detail}</p>}
             </div>
           ))}
         </div>
