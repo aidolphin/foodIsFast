@@ -30,6 +30,8 @@ const partners = [
   { name: "Samrachana Panta", role: "International Business Advisor & Finance Advisor" },
 ];
 
+import Reviews from "../../components/reviews";
+
 export default function About() {
   return (
     <main style={{ maxWidth: 1100, margin: "0 auto", padding: "48px 24px 96px" }}>
@@ -161,6 +163,8 @@ export default function About() {
           ))}
         </div>
       </section>
+
+      <Reviews />
 
       <section
         style={{
